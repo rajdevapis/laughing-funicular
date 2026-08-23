@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>APK Builder – Unity, StartApp & AdMob Ads</title>
+<style>
+:root{
+  --bg:#0a0c12;--s1:#12151f;--s2:#1a1e2e;--s3:#222840;
+  --border:#2d3452;--accent:#6366f1;--a2:#8b5cf6;--a3:#06b6d4;
+  --green:#22c55e;--red:#ef4444;--yellow:#f59e0b;--orange:#f97316;
+  --text:#eef0ff;--muted:#7880a4;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100vh;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+
+/* ── WELCOME SCREEN ── */
+#welcome{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+         justify-content:center;padding:24px;background:
+         radial-gradient(ellipse at 20% 20%,rgba(99,102,241,.15) 0%,transparent 60%),
+         radial-gradient(ellipse at 80% 80%,rgba(139,92,246,.1) 0%,transparent 60%),
+         var(--bg);}
+.w-logo{font-size:3rem;font-weight:900;background:linear-gradient(135deg,var(--accent),#a78bfa,var(--a3));
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+        letter-spacing:-2px;margin-bottom:8px;}
+.w-sub{color:var(--muted);font-size:.9rem;margin-bottom:48px;text-align:center;}
+.w-label{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+         color:var(--muted);margin-bottom:16px;text-align:center;}
+.network-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:920px;}
+.net-card{flex:1;min-width:200px;max-width:280px;background:var(--s1);border:2px solid var(--border);
+          border-radius:16px;padding:28px 22px;cursor:pointer;transition:all .25s;text-align:center;
+          position:relative;overflow:hidden;}
+.net-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,
+  transparent,transparent);transition:background .25s;pointer-events:none;}
+.net-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.4);}
+.net-card.unity:hover{border-color:var(--accent);box-shadow:0 20px 40px rgba(99,102,241,.2);}
+.net-card.startapp:hover{border-color:var(--orange);box-shadow:0 20px 40px rgba(249,115,22,.2);}
+.net-card.admob:hover{border-color:#34a853;box-shadow:0 20px 40px rgba(52,168,83,.2);}
+.net-card.appodeal:hover{border-color:#8b5cf6;box-shadow:0 20px 40px rgba(139,92,246,.25);}
+.net-card.yandex:hover{border-color:#FFCC00;box-shadow:0 20px 40px rgba(255,204,0,.2);}
+.net-icon{font-size:3rem;margin-bottom:14px;}
+.net-name{font-size:1.3rem;font-weight:800;margin-bottom:6px;}
+.net-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.net-badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.68rem;
+           font-weight:700;margin-top:10px;}
+.badge-blue{background:rgba(99,102,241,.15);color:var(--accent);}
+.badge-orange{background:rgba(249,115,22,.15);color:var(--orange);}
+.badge-green{background:rgba(52,168,83,.15);color:#34a853;}
+.badge-purple{background:rgba(139,92,246,.15);color:#a78bfa;}
+.badge-yellow{background:rgba(255,204,0,.15);color:#ffd84a;}
+.net-features{margin-top:14px;text-align:left;}
+.net-features li{font-size:.75rem;color:var(--muted);padding:3px 0;list-style:none;
+                  display:flex;align-items:center;gap:6px;}
+.net-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+
+/* ── MAIN APP ── */
+#mainApp{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:20px 14px 40px;}
+
+/* Top bar */
+.topbar{max-width:720px;width:100%;display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.back-btn{background:var(--s2);border:1px solid var(--border);color:var(--muted);
+          border-radius:8px;padding:7px 14px;font-size:.8rem;cursor:pointer;
+          transition:all .2s;flex-shrink:0;}
+.back-btn:hover{color:var(--text);border-color:var(--accent);}
+.topbar-title{font-size:1rem;font-weight:700;}
+.net-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;
+          font-size:.78rem;font-weight:700;}
+.pill-unity{background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:#a5b4fc;}
+.pill-startapp{background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.3);color:#fdba74;}
+.pill-admob{background:rgba(52,168,83,.15);border:1px solid rgba(52,168,83,.3);color:#6fd995;}
+.pill-appodeal{background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;}
+.pill-yandex{background:rgba(255,204,0,.15);border:1px solid rgba(255,204,0,.35);color:#ffd84a;}
+
+/* Main tabs */
+.main-tabs{display:flex;gap:0;background:var(--s2);border-radius:10px;padding:4px;
+           max-width:720px;width:100%;margin-bottom:18px;}
+.main-tab{flex:1;padding:10px;border:none;border-radius:8px;background:transparent;
+          color:var(--muted);font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.main-tab.active{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;}
+
+.section{display:none;max-width:720px;width:100%;}
+.section.show{display:block;}
+
+/* Card */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);
+      padding:22px;margin-bottom:14px;}
+.ct{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.ct::after{content:'';flex:1;height:1px;background:var(--border);}
+.ct-orange{color:var(--orange);}
+.ct-cyan{color:var(--a3);}
+.ct-green{color:#34a853;}
+.ct-purple{color:#a78bfa;}
+.ct-yellow{color:#ffd84a;}
+
+/* Fields */
+.field{margin-bottom:13px;}
+label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px;font-weight:500;}
+input,textarea,select{width:100%;background:var(--s2);border:1.5px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:.88rem;padding:9px 12px;
+  outline:none;transition:border-color .2s;font-family:inherit;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+input.valid{border-color:var(--green);}
+input.invalid{border-color:var(--red);}
+textarea{min-height:100px;resize:vertical;line-height:1.5;}
+select option{background:var(--s2);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+@media(max-width:500px){.grid2{grid-template-columns:1fr;}}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;
+            padding:11px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.tl{font-size:.85rem;font-weight:600;}
+.ts{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.switch{position:relative;width:44px;height:24px;flex-shrink:0;margin-left:12px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:24px;transition:.3s;}
+.slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;
+               background:#fff;border-radius:50%;transition:.3s;}
+input:checked+.slider{background:var(--accent);}
+input:checked+.slider:before{transform:translateX(20px);}
+
+/* Ad type pills */
+.ad-types{display:flex;gap:10px;}
+.ad-check{flex:1;background:var(--s2);border:1.5px solid var(--border);border-radius:10px;
+          padding:11px;cursor:pointer;transition:all .2s;display:flex;align-items:center;
+          gap:9px;user-select:none;}
+.ad-check input{display:none;}
+.dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--border);
+     transition:all .2s;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.ad-check.on{border-color:var(--accent);background:rgba(99,102,241,.07);}
+.ad-check.on .dot{border-color:var(--accent);background:var(--accent);}
+.ad-check.on .dot::after{content:'';width:5px;height:5px;border-radius:50%;background:#fff;display:block;}
+.al{font-size:.83rem;font-weight:600;}
+.as{font-size:.69rem;color:var(--muted);}
+
+/* Content tabs */
+.tabs{display:flex;background:var(--s2);border-radius:8px;padding:3px;margin-bottom:11px;}
+.tab-btn{flex:1;padding:7px;border:none;border-radius:6px;background:transparent;
+         color:var(--muted);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.tab-btn.active{background:var(--accent);color:#fff;}
+
+/* Primary btn */
+.btn-primary{width:100%;padding:13px;border:none;border-radius:10px;
+             background:linear-gradient(135deg,var(--accent),var(--a2));
+             color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:.88;}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn-orange{background:linear-gradient(135deg,var(--orange),#dc2626);}
+
+/* Progress */
+.prog-wrap{background:var(--s2);border-radius:99px;height:5px;overflow:hidden;margin:12px 0;}
+.prog-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#a78bfa);
+          width:0%;transition:width .5s;}
+.prog-label{font-size:.79rem;color:var(--muted);text-align:center;}
+
+/* Result */
+.result-box{border-radius:12px;padding:16px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:14px;}
+.result-box.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);}
+.result-box.err{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.22);}
+.result-box.warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.22);}
+.ri{font-size:1.5rem;}
+.rt{flex:1;min-width:0;}
+.rtt{font-weight:700;font-size:.92rem;margin-bottom:4px;}
+.rts{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.btns-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.btn-sm{padding:8px 16px;border:none;border-radius:7px;font-weight:700;font-size:.78rem;
+        cursor:pointer;text-decoration:none;display:inline-block;transition:opacity .2s;color:#fff;}
+.btn-sm:hover{opacity:.83;}
+
+/* Code blocks */
+.code-block{background:#080a10;border:1px solid var(--border);border-radius:8px;
+            padding:14px;font-family:'Cascadia Code',Consolas,monospace;font-size:.74rem;
+            line-height:1.7;overflow-x:auto;white-space:pre-wrap;word-break:break-all;
+            color:#a8b8d8;margin-top:10px;position:relative;}
+.copy-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;
+          background:var(--s2);border:1px solid var(--border);border-radius:6px;
+          color:var(--muted);font-size:.72rem;cursor:pointer;transition:all .2s;margin-top:6px;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Info */
+.info{background:rgba(99,102,241,.05);border:1px solid rgba(99,102,241,.18);
+      border-radius:8px;padding:10px 13px;font-size:.76rem;color:var(--muted);
+      line-height:1.6;margin-top:9px;}
+.info strong{color:var(--text);}
+code{background:var(--s2);padding:1px 5px;border-radius:4px;font-size:.74rem;color:#a78bfa;}
+
+/* Build tracker */
+.tracker{display:flex;gap:0;align-items:center;margin-top:14px;}
+.tracker-step{flex:1;text-align:center;position:relative;}
+.tracker-step::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;
+                      background:var(--border);z-index:0;}
+.tracker-step:last-child::after{display:none;}
+.t-dot{width:28px;height:28px;border-radius:50%;background:var(--s2);border:2px solid var(--border);
+       display:flex;align-items:center;justify-content:center;font-size:.7rem;
+       margin:0 auto 4px;position:relative;z-index:1;transition:all .4s;}
+.t-dot.done{background:var(--green);border-color:var(--green);}
+.t-dot.active{background:var(--accent);border-color:var(--accent);animation:pulse 1.2s infinite;}
+.t-dot.fail{background:var(--red);border-color:var(--red);}
+.t-label{font-size:.62rem;color:var(--muted);}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.4);}50%{box-shadow:0 0 0 6px rgba(99,102,241,0);}}
+
+.divider{height:1px;background:var(--border);margin:6px 0;}
+
+/* ── Permissions (auto-added) ── */
+.perm-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.perm-search{flex:1;min-width:140px;}
+.perm-actions{display:flex;gap:6px;flex-shrink:0;}
+.perm-btn{background:var(--s2);border:1px solid var(--border);color:var(--muted);
+          border-radius:7px;padding:7px 11px;font-size:.74rem;font-weight:700;
+          cursor:pointer;transition:all .2s;white-space:nowrap;}
+.perm-btn:hover{color:var(--text);border-color:var(--accent);}
+.perm-count{font-size:.72rem;color:var(--muted);margin-bottom:8px;}
+.perm-count b{color:var(--accent);}
+.perm-list{max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;
+           background:var(--s2);padding:4px 0;}
+.perm-group-title{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+                   color:var(--a3);padding:9px 14px 5px;}
+.perm-row{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;
+          transition:background .15s;user-select:none;}
+.perm-row:hover{background:var(--s3);}
+.perm-row input{width:auto;flex-shrink:0;accent-color:var(--accent);cursor:pointer;
+                 margin:0;padding:0;}
+.perm-row-label{font-size:.82rem;font-weight:600;flex:1;min-width:0;}
+.perm-row-name{font-size:.66rem;color:var(--muted);display:block;margin-top:1px;
+               white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.perm-empty{padding:20px;text-align:center;color:var(--muted);font-size:.8rem;}
+.perm-warn{display:none;}
+.perm-warn.show{display:block;}
+
+/* ── AUTH SCREEN ── */
+#authScreen{min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(ellipse at 20% 20%,rgba(99,102,241,.15) 0%,transparent 60%),
+  radial-gradient(ellipse at 80% 80%,rgba(139,92,246,.1) 0%,transparent 60%),var(--bg);}
+#authScreen.show{display:flex;}
+.auth-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);
+  padding:32px 28px;width:100%;max-width:360px;text-align:center;}
+.auth-box .field{text-align:left;margin-bottom:14px;}
+
+/* ── SIDEBAR ── */
+#hamburgerBtn{position:fixed;top:14px;left:14px;z-index:60;width:42px;height:42px;border-radius:10px;
+  background:var(--s2);border:1px solid var(--border);color:var(--text);font-size:1.2rem;cursor:pointer;
+  display:none;align-items:center;justify-content:center;}
+#hamburgerBtn.show{display:flex;}
+#sidebarBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:69;display:none;}
+#sidebarBackdrop.show{display:block;}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:82vw;background:var(--s1);
+  border-right:1px solid var(--border);z-index:70;transform:translateX(-100%);transition:transform .25s;
+  display:flex;flex-direction:column;}
+#sidebar.open{transform:translateX(0);}
+.sb-head{display:flex;align-items:center;justify-content:space-between;padding:16px 14px;border-bottom:1px solid var(--border);}
+.sb-close{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;}
+.sb-user{padding:8px 14px;font-size:.75rem;color:var(--muted);word-break:break-all;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.sb-list{flex:1;overflow-y:auto;padding:0 10px;}
+.sb-app{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:6px;border:1px solid transparent;}
+.sb-app:hover{background:var(--s2);border-color:var(--border);}
+.sb-app img{width:36px;height:36px;border-radius:9px;object-fit:cover;background:var(--s2);flex-shrink:0;}
+.sb-app-ico-fallback{width:36px;height:36px;border-radius:9px;background:var(--s3);display:flex;align-items:center;
+  justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.sb-app-info{flex:1;min-width:0;}
+.sb-app-name{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-app-meta{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-logout{margin:10px 14px 14px;padding:10px;border-radius:10px;border:1px solid var(--border);
+  background:var(--s2);color:var(--text);cursor:pointer;font-size:.82rem;}
+
+/* Desktop: sidebar hamesha khuli/push-panel jaisi; mobile: overlay drawer */
+@media (min-width:900px){
+  #hamburgerBtn.show{display:none;}
+  #sidebarBackdrop{display:none !important;}
+  #sidebar{transform:translateX(0);}
+  #sidebar.closed{transform:translateX(-100%);}
+  body.sb-push #welcome,body.sb-push #mainApp{margin-left:280px;}
+}
+@media (max-width:899px){
+  body.sb-push #welcome,body.sb-push #mainApp{margin-left:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- Firebase (Auth + Realtime Database) -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+
+<!-- ══════════════════════════════════════════════
+     LOGIN / SIGNUP SCREEN — jab tak login nahi, aage kuch nahi dikhta
+     ══════════════════════════════════════════════ -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="w-logo" style="font-size:2.1rem">⚡ APK Builder</div>
+    <div class="w-sub" style="margin-bottom:24px">Apna account banao ya login karo</div>
+    <div class="field"><label>Email</label><input type="email" id="authEmail" placeholder="you@example.com"/></div>
+    <div class="field"><label>Password</label><input type="password" id="authPass" placeholder="••••••••"/></div>
+    <div id="authError" style="display:none;color:var(--red);font-size:.8rem;margin:6px 0 4px"></div>
+    <button class="btn-primary" id="authSubmitBtn" onclick="authSubmit()">Login</button>
+    <div style="text-align:center;margin-top:14px;font-size:.82rem;color:var(--muted)">
+      <span id="authSwitchLabel">Account nahi hai?</span>
+      <a href="#" onclick="authToggleMode();return false" id="authSwitchLink" style="color:var(--accent);font-weight:700">Sign Up karo</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR — "My Apps" list, sabhi screens ke upar overlay hota hai
+     ══════════════════════════════════════════════ -->
+<div id="sidebarBackdrop" onclick="closeSidebar()"></div>
+<div id="sidebar">
+  <div class="sb-head">
+    <div class="w-logo" style="font-size:1.3rem;margin:0">⚡ Apps</div>
+    <button class="sb-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sb-user" id="sbUserEmail"></div>
+  <button class="btn-primary" style="margin:0 14px 10px;width:calc(100% - 28px)" onclick="closeSidebar();goBack();">+ Nayi App Banao</button>
+  <div class="sb-list" id="sbAppList"><div class="perm-empty">Loading...</div></div>
+  <button class="sb-logout" onclick="authLogout()">🚪 Logout</button>
+</div>
+<button id="hamburgerBtn" onclick="openSidebar()">☰</button>
+
+<!-- Developer Key gate — Build par click karte hi ye khulta hai -->
+<div id="devKeyBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;align-items:center;justify-content:center;padding:20px">
+  <div class="auth-box" style="max-width:340px">
+    <div style="font-size:1.4rem;margin-bottom:6px">🔑</div>
+    <div style="font-weight:800;margin-bottom:4px">Developer Key</div>
+    <div class="w-sub" style="margin-bottom:16px;font-size:.8rem">Build shuru karne ke liye apni Developer Key dalo</div>
+    <div class="field"><input type="text" id="devKeyInput" placeholder="Developer Key" onkeydown="if(event.key==='Enter')confirmDevKey()"/></div>
+    <div id="devKeyError" style="display:none;color:var(--red);font-size:.78rem;margin-bottom:8px"></div>
+    <button class="btn-primary" onclick="confirmDevKey()">Confirm & Build</button>
+    <button style="margin-top:8px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem" onclick="closeDevKey()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     WELCOME / NETWORK SELECTOR SCREEN
+     ══════════════════════════════════════════════ -->
+<div id="welcome">
+  <div class="w-logo">⚡ APK Builder</div>
+  <div class="w-sub">WebView Android App + Ads SDK<br/>Form bharo → GitHub → APK phone pe download</div>
+
+  <div class="w-label">Pehle apna Ad Network chuno</div>
+
+  <div class="network-cards">
+    <!-- Unity Ads -->
+    <div class="net-card unity" onclick="selectNetwork('unity')">
+      <div class="net-icon">🎮</div>
+      <div class="net-name">Unity Ads</div>
+      <div class="net-desc">Game developers ke liye best. Rewarded + Interstitial ads. High eCPM.</div>
+      <div class="net-badge badge-blue">Unity Game ID</div>
+      <ul class="net-features">
+        <li>Rewarded Video Ads</li>
+        <li>Interstitial Ads</li>
+        <li>Auto-show on app open</li>
+        <li>Custom HTML button trigger</li>
+      </ul>
+    </div>
+
+    <!-- StartApp -->
+    <div class="net-card startapp" onclick="selectNetwork('startapp')">
+      <div class="net-icon">🚀</div>
+      <div class="net-name">Start.io Ads</div>
+      <div class="net-desc">StartApp — easy setup, rewarded video + interstitial + banner ads. Global coverage.</div>
+      <div class="net-badge badge-orange">StartApp App ID</div>
+      <ul class="net-features">
+        <li>Banner Ads</li>
+        <li>Interstitial Ads</li>
+        <li>Auto-show on open</li>
+        <li>Custom HTML button trigger</li>
+      </ul>
+    </div>
+
+    <!-- AdMob -->
+    <div class="net-card admob" onclick="selectNetwork('admob')">
+      <div class="net-icon">🅰️</div>
+      <div class="net-name">AdMob</div>
+      <div class="net-desc">Google AdMob — sabse bada network, highest fill rate. Banner + Interstitial + Rewarded + Rewarded Interstitial + App Open.</div>
+      <div class="net-badge badge-green">Google Mobile Ads SDK</div>
+      <ul class="net-features">
+        <li>Banner Ads</li>
+        <li>Interstitial Ads</li>
+        <li>Rewarded Ads</li>
+        <li>Rewarded Interstitial</li>
+        <li>App Open Ads</li>
+        <li>Auto-show on open</li>
+        <li>Custom HTML button trigger</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN APP
+     ══════════════════════════════════════════════ -->
+<div id="mainApp">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()">← Wapas</button>
+    <div class="topbar-title">APK Builder</div>
+    <div class="net-pill" id="netPill"></div>
+  </div>
+
+  <!-- Main tabs -->
+  <div class="main-tabs">
+    <button class="main-tab active" onclick="mainTab('builder')">📱 APK Builder</button>
+    <button class="main-tab" onclick="mainTab('api')">🔌 Custom Ad API</button>
+  </div>
+
+  <!-- ── BUILDER SECTION ── -->
+  <div class="section show" id="sec-builder">
+
+    <!-- App Details -->
+    <div class="card">
+      <div class="ct">📱 App Details</div>
+      <div class="grid2">
+        <div class="field"><label>App Name *</label>
+          <input type="text" id="appName" placeholder="My Cool App"/></div>
+        <div class="field">
+          <label>Package Name * <span id="pkgStatus" style="font-size:.7rem;margin-left:4px"></span></label>
+          <input type="text" id="pkgName" placeholder="com.company.myapp"
+                 oninput="checkPkg(this)"/></div>
+      </div>
+
+      <!-- Same package name se dobara build karo to ye box khud dikh jaata hai —
+           naya app link dalo taaki purana version force-update ho jaaye. -->
+      <div class="field" id="updateUrlField" style="display:none">
+        <label>🔄 Update Link — naya APK / app download link *</label>
+        <input type="url" id="updateUrl" placeholder="https://.../naya-app-link"/>
+        <div class="info" id="updateUrlHint" style="margin-top:6px"></div>
+      </div>
+
+      <div class="field" id="adIdField">
+        <label id="adIdLabel">Ad Network ID *</label>
+        <input type="text" id="adId" placeholder="Unity Game ID ya StartApp App ID"/>
+        <div class="info" id="adIdHint" style="margin-top:6px"></div>
+      </div>
+
+      <!-- AdMob needs App ID (manifest) + separate Ad Unit ID per format -->
+      <div id="admobFields" style="display:none">
+        <div class="field">
+          <label>AdMob App ID *</label>
+          <input type="text" id="admobAppId" placeholder="ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX"/>
+          <div class="info" style="margin-top:6px">
+            <strong>AdMob Console</strong> → App → App settings → App ID copy karo
+          </div>
+        </div>
+        <div class="grid2" id="admobUnitGrid">
+          <div class="field" id="admobBannerField">
+            <label>Banner Ad Unit ID *</label>
+            <input type="text" id="admobBannerId" placeholder="ca-app-pub-XXXX/XXXX"/>
+          </div>
+          <div class="field" id="admobInterstitialField">
+            <label>Interstitial Ad Unit ID *</label>
+            <input type="text" id="admobInterstitialId" placeholder="ca-app-pub-XXXX/XXXX"/>
+          </div>
+        </div>
+        <div class="field" id="admobRewardedField">
+          <label>Rewarded Ad Unit ID *</label>
+          <input type="text" id="admobRewardedId" placeholder="ca-app-pub-XXXX/XXXX"/>
+        </div>
+        <div class="grid2" id="admobUnitGrid2">
+          <div class="field" id="admobRewardedInterstitialField">
+            <label>Rewarded Interstitial ID *</label>
+            <input type="text" id="admobRewardedInterstitialId" placeholder="ca-app-pub-XXXX/XXXX"/>
+          </div>
+          <div class="field" id="admobAppOpenField">
+            <label>App Open Ad Unit ID *</label>
+            <input type="text" id="admobAppOpenId" placeholder="ca-app-pub-XXXX/XXXX"/>
+          </div>
+        </div>
+        <div class="info" style="margin-top:2px">
+          Har ad format ki apni alag Ad Unit ID hoti hai (App ID se different) —
+          AdMob Console → Ad units mein banake copy karo. <strong>Test Mode ON</strong>
+          karne par ye sab fields khali chhod sakte ho, Google ki official test IDs
+          khud-ba-khud use ho jaayengi.
+        </div>
+      </div>
+
+      <!-- Yandex needs a separate Ad Unit ID per selected format, no app-level ID -->
+      <div id="yandexFields" style="display:none">
+        <div class="grid2" id="yandexUnitGrid">
+          <div class="field" id="yandexBannerField">
+            <label>Banner Ad Unit ID *</label>
+            <input type="text" id="yandexBannerId" placeholder="R-M-XXXXXXX-Y"/>
+          </div>
+          <div class="field" id="yandexInterstitialField">
+            <label>Interstitial Ad Unit ID *</label>
+            <input type="text" id="yandexInterstitialId" placeholder="R-M-XXXXXXX-Y"/>
+          </div>
+        </div>
+        <div class="field" id="yandexRewardedField">
+          <label>Rewarded Ad Unit ID *</label>
+          <input type="text" id="yandexRewardedId" placeholder="R-M-XXXXXXX-Y"/>
+        </div>
+        <div class="info" style="margin-top:2px">
+          Har ad format ki apni alag Ad Unit ID hoti hai — Yandex Ads Boost console
+          (<code>boost.yandex.com</code>) mein apna app add karke, uske Ad units section
+          se copy karo. <strong>Test Mode ON</strong> karne par ye fields khali chhod
+          sakte ho, Yandex ki official demo ad unit IDs khud-ba-khud use ho jaayengi.
+        </div>
+      </div>
+
+      <div class="field">
+        <label>App Icon (image upload)</label>
+        <input type="file" id="iconFile" accept="image/*" onchange="handleIconUpload(this)"/>
+        <div id="iconPreview" style="margin-top:8px"></div>
+        <div class="info" style="margin-top:6px">
+          PNG/JPG upload karo — direct Firebase mein save hoga. Kuch na do to website URL wale app mein
+          uski <code>favicon.ico</code> khud utha li jaayegi.
+        </div>
+      </div>
+    </div>
+
+    <!-- Ad Types -->
+    <div class="card">
+      <div class="ct" id="adTypesCt">💰 Ad Types</div>
+      <div class="ad-types" id="adTypesRow"></div>
+
+      <!-- Auto Show + Test Mode -->
+      <div style="background:var(--s2);border-radius:10px;padding:14px;margin-top:14px;">
+        <div style="font-size:.68rem;color:var(--accent);font-weight:700;letter-spacing:.1em;
+                    text-transform:uppercase;margin-bottom:10px;">⚡ Advanced Options</div>
+        <div class="toggle-row">
+          <div>
+            <div class="tl">🚀 Auto Show — App Open hote hi</div>
+            <div class="ts">SDK ready → Ad automatically pehli baar dikhega</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="autoShow"/><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row" id="testModeRow">
+          <div>
+            <div class="tl">🧪 Test Mode</div>
+            <div class="ts">Fake/guaranteed test ads — testing ke liye (rewarded "no fill" fix). Release se pehle OFF karo</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="testMode"/><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permissions (auto-added) -->
+    <div class="card">
+      <div class="ct" id="permCt">🔐 Permissions</div>
+      <div class="toggle-row">
+        <div>
+          <div class="tl">🔐 Request Permissions at Runtime</div>
+          <div class="ts">App open hote hi neeche select ki hui permissions maangi jaayengi. Allow nahi kiya to app aage nahi badhega.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="requestPerms" onchange="togglePermSection()"/><span class="slider"></span></label>
+      </div>
+
+      <div id="permSection" style="display:none;margin-top:14px">
+        <div class="perm-toolbar">
+          <input type="text" class="perm-search" id="permSearch" placeholder="🔍 Permission search karo... (e.g. camera, location, sms)" oninput="renderPermList()"/>
+          <div class="perm-actions">
+            <button type="button" class="perm-btn" onclick="permSelectAll()">✅ Sab On</button>
+            <button type="button" class="perm-btn" onclick="permClearAll()">⬜ Sab Off</button>
+          </div>
+        </div>
+        <div class="perm-count"><b id="permSelectedCount">0</b> / <span id="permTotalCount">0</span> permissions selected</div>
+        <div class="perm-list" id="permList"></div>
+        <div class="info" style="margin-top:9px">
+          Jitni bhi permission <strong>ON</strong> karoge, wo sab <code>AndroidManifest.xml</code> mein add ho jaayengi.
+          Koi limit nahi — ek, do, ya sari ek saath ON kar sakte ho. App install hone ke baad pehli baar open hote hi
+          in permissions ka popup aayega; jab tak allow nahi karoge, app aage nahi khulega.
+        </div>
+      </div>
+
+      <div class="toggle-row" style="margin-top:14px">
+        <div>
+          <div class="tl">🔔 Push Notification / Broadcast API</div>
+          <div class="ts">ON karoge to build ke baad ek API link milega — us link ke aakhir mein "/" laga ke
+            koi bhi message likh doge (browser mein khol ke), to jitne bhi phone mein ye app installed hai
+            unke notification tray mein wo message turant dikh jaayega. Firebase se backed hai — server
+            restart ho bhi jaaye to link kabhi band nahi hota.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="enablePush"/><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="card">
+      <div class="ct">🌐 App Content</div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('url')">🔗 Website URL</button>
+        <button class="tab-btn" onclick="switchTab('html')">💻 Custom HTML</button>
+      </div>
+      <div id="urlTab" class="field">
+        <label>Website URL *</label>
+        <input type="url" id="urlInput" placeholder="https://yourwebsite.com"/>
+        <div class="info"><strong>Koi bhi website</strong> — app us site ko WebView mein open karega.</div>
+      </div>
+      <div id="htmlTab" class="field" style="display:none">
+        <label>HTML Code *</label>
+        <textarea id="htmlInput" placeholder="<!DOCTYPE html>&#10;<html><body>&#10;  <h1>Meri App</h1>&#10;  <!-- Ad buttons niche copy karke yahan paste karo -->&#10;</body></html>"></textarea>
+        <div class="info">
+          <strong>Tip:</strong> Build ke baad niche "Ad Button Code" milega — use apni HTML mein paste karo.<br/>
+          <strong>App ke button add mat karo</strong> — sirf apni HTML ka button use karo.
+        </div>
+      </div>
+    </div>
+
+    <!-- Build Button -->
+    <div class="card">
+      <button class="btn-primary" id="buildBtn" onclick="requestBuild()">⚡ Build APK — GitHub pe Push Karo</button>
+      <div id="buildProgress" style="display:none;margin-top:12px">
+        <div class="prog-wrap"><div class="prog-bar" id="bProg"></div></div>
+        <div class="prog-label" id="bLabel">Starting...</div>
+      </div>
+      <div id="buildResult"></div>
+    </div>
+  </div>
+
+  <!-- ── CUSTOM API SECTION ── -->
+  <div class="section" id="sec-api">
+
+    <div class="card">
+      <div class="ct ct-cyan">🔌 Custom Ad API Generator</div>
+      <div class="info" style="margin-bottom:14px;font-size:.8rem">
+        <strong>Kaise kaam karta hai:</strong><br/>
+        1. Apna Ad Network ID dalo<br/>
+        2. <strong>Generate API</strong> click karo → unique key + code milega<br/>
+        3. Code apni HTML mein paste karo — kisi bhi button pe laga do<br/>
+        4. Button click → API call → Ad <strong>turant</strong> show hoga! ⚡
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label id="apiIdLabel">Ad Network ID *</label>
+          <input type="text" id="apiGameId" placeholder="Unity Game ID / StartApp ID"/>
+        </div>
+        <div class="field">
+          <label>Ad Types <span style="font-weight:400;color:#888">(is network ke jitne support karta hai utne hi)</span></label>
+          <div class="ad-types" id="apiAdTypesRow" style="align-items:center;flex-wrap:wrap;height:auto;min-height:42px"></div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="genBtn" onclick="generateAPI()">🔑 Generate API Key + Code</button>
+      <div id="apiResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="ct ct-cyan">📖 Kaise use karo</div>
+      <div class="info" style="font-size:.8rem">
+        <strong>Method 1 — JS Function (recommended):</strong><br/>
+        Script tag copy karo → HTML ke <code>&lt;head&gt;</code> ya <code>&lt;body&gt;</code> mein paste karo<br/>
+        Phir kisi bhi button pe: <code>onclick="showAd('rewarded')"</code><br/><br/>
+        <strong>Method 2 — URL Bridge (no JS needed):</strong><br/>
+        <code>&lt;a href="ads://show_rewarded"&gt;</code> — sirf ye link kaafi hai!<br/>
+        <code>&lt;a href="ads://show_interstitial"&gt;</code><br/><br/>
+        <strong>⚡ Dono methods instant hain</strong> — ad pehle se loaded rehta hai, click par 0ms delay.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /mainApp -->
+
+<script>
+// ── Permissions catalog (from backend, single source of truth) ─────────────
+const PERMISSIONS = {{ permissions_json|safe }};
+let selectedPermissions = new Set();
+
+// ══════════════════════════════════════════════════════════════════════════
+//  FIREBASE — Auth + "My Apps" list
+// ══════════════════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyDSCrTAlwrFzzfjysK_ZBLp1j6ngjQz6w0",
+  authDomain: "upi-raja.firebaseapp.com",
+  databaseURL: "https://upi-raja-default-rtdb.firebaseio.com",
+  projectId: "upi-raja",
+  storageBucket: "upi-raja.firebasestorage.app",
+  messagingSenderId: "975388655354",
+  appId: "1:975388655354:web:7ae3536a4555f5f04f9343"
+};
+firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbDb   = firebase.database();
+let currentUser = null;
+let authMode = 'login'; // 'login' | 'signup'
+
+function authToggleMode() {
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'Login' : 'Sign Up';
+  document.getElementById('authSwitchLabel').textContent = authMode === 'login' ? 'Account nahi hai?' : 'Pehle se account hai?';
+  document.getElementById('authSwitchLink').textContent = authMode === 'login' ? 'Sign Up karo' : 'Login karo';
+  document.getElementById('authError').style.display = 'none';
+}
+
+function authSubmit() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass  = document.getElementById('authPass').value;
+  const errEl = document.getElementById('authError');
+  errEl.style.display = 'none';
+  if (!email || !pass) { errEl.textContent = 'Email aur password dono bharo'; errEl.style.display='block'; return; }
+  const action = authMode === 'login'
+    ? fbAuth.signInWithEmailAndPassword(email, pass)
+    : fbAuth.createUserWithEmailAndPassword(email, pass);
+  action.catch(e => { errEl.textContent = e.message; errEl.style.display = 'block'; });
+}
+
+function authLogout() { fbAuth.signOut(); }
+
+fbAuth.onAuthStateChanged(user => {
+  currentUser = user;
+  const authEl = document.getElementById('authScreen');
+  if (user) {
+    authEl.classList.remove('show');
+    document.getElementById('sbUserEmail').textContent = user.email || '';
+    document.getElementById('hamburgerBtn').classList.add('show');
+    document.body.classList.add('sb-push');
+    loadMyApps();
+  } else {
+    authEl.classList.add('show');
+    document.getElementById('welcome').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('hamburgerBtn').classList.remove('show');
+    document.getElementById('sidebar').classList.remove('open');
+    document.body.classList.remove('sb-push');
+  }
+});
+
+// ── Sidebar open/close (mobile = overlay drawer, desktop = permanent push-panel) ──
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarBackdrop').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('show');
+}
+
+// ── My Apps list (Firebase Realtime Database: /users/{uid}/apps) ───────────
+function loadMyApps() {
+  if (!currentUser) return;
+  fbDb.ref('users/' + currentUser.uid + '/apps').on('value', snap => {
+    const val = snap.val() || {};
+    const list = document.getElementById('sbAppList');
+    const keys = Object.keys(val);
+    if (!keys.length) { list.innerHTML = '<div class="perm-empty">Abhi koi app nahi banayi</div>'; return; }
+    list.innerHTML = keys.map(k => {
+      const a = val[k];
+      const icon = a.icon_base64
+        ? `<img src="${a.icon_base64}"/>`
+        : `<div class="sb-app-ico-fallback">${a.network==='admob'?'🅰️':(a.network==='startapp'?'🚀':'🎮')}</div>`;
+      return `<div class="sb-app" onclick="openAppFromSidebar('${k}')">
+        ${icon}
+        <div class="sb-app-info">
+          <div class="sb-app-name">${(a.name||k)}</div>
+          <div class="sb-app-meta">v${a.version||1} · ${a.package||k}</div>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function saveAppRecord(record) {
+  if (!currentUser) return;
+  fbDb.ref('users/' + currentUser.uid + '/apps/' + sanitizeFbKey(record.package)).set(record);
+}
+function sanitizeFbKey(s) { return (s||'').replace(/[.#$/\[\]]/g, '_'); }
+
+function openAppFromSidebar(key) {
+  // Abhi ke liye sidebar se app select karne par builder tab khul jaata hai —
+  // version-edit/update flow agle update mein sidebar se seedha wahi form
+  // prefill karega.
+  closeSidebar();
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+}
+
+
+// ── State ─────────────────────────────────────────────────────────────────
+let selectedNetwork = 'unity';
+let activeTab = 'url';
+let buildCommitSha = null;
+let pollInterval = null;
+
+// ── Welcome / Network select ──────────────────────────────────────────────
+function selectNetwork(net) {
+  selectedNetwork = net;
+  document.getElementById('welcome').style.display = 'none';
+  const ma = document.getElementById('mainApp');
+  ma.style.display = 'flex';
+
+  // Pill
+  const pill = document.getElementById('netPill');
+  if (net === 'unity') {
+    pill.className = 'net-pill pill-unity';
+    pill.textContent = '🎮 Unity Ads';
+  } else if (net === 'admob') {
+    pill.className = 'net-pill pill-admob';
+    pill.textContent = '🅰️ AdMob';
+  } else {
+    pill.className = 'net-pill pill-startapp';
+    pill.textContent = '🚀 Start.io Ads';
+  }
+
+  // Ad ID hints — sirf AdMob ki apni per-format ID fields hain,
+  // baaki networks (Unity/StartApp) single "Ad Network ID" field use karte hain.
+  document.getElementById('adIdField').style.display   = (net === 'admob') ? 'none' : '';
+  document.getElementById('admobFields').style.display  = net === 'admob'  ? '' : 'none';
+
+  let apiTypes;
+  if (net === 'unity') {
+    document.getElementById('adIdLabel').textContent = 'Unity Game ID *';
+    document.getElementById('adId').placeholder = '1234567';
+    document.getElementById('adIdHint').innerHTML =
+      '<strong>Unity Dashboard</strong> → Monetize → Unity Ads Setup → Game ID copy karo';
+    document.getElementById('apiIdLabel').textContent = 'Unity Game ID *';
+    document.getElementById('apiGameId').placeholder = '1234567';
+    document.getElementById('testModeRow').style.display = '';
+    apiTypes = ['rewarded','interstitial'];
+    buildAdTypes(apiTypes);
+  } else if (net === 'admob') {
+    document.getElementById('apiIdLabel').textContent = 'AdMob App ID *';
+    document.getElementById('apiGameId').placeholder = 'ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX';
+    document.getElementById('testModeRow').style.display = '';
+    apiTypes = ['rewarded','interstitial','banner','rewarded_interstitial','app_open'];
+    buildAdTypes(apiTypes);
+  } else {
+    document.getElementById('adIdLabel').textContent = 'StartApp App ID *';
+    document.getElementById('adId').placeholder = 'e.g. 200000000';
+    document.getElementById('adIdHint').innerHTML =
+      '<strong>StartApp Dashboard</strong> → Apps → App ID copy karo (numbers)';
+    document.getElementById('apiIdLabel').textContent = 'StartApp App ID *';
+    document.getElementById('apiGameId').placeholder = '200000000';
+    document.getElementById('testModeRow').style.display = '';
+    apiTypes = ['rewarded','interstitial','banner'];
+    buildAdTypes(apiTypes);
+  }
+
+  document.getElementById('adTypesCt').className = net === 'unity' ? 'ct' : (net === 'admob' ? 'ct ct-green' : 'ct ct-orange');
+
+  if (net === 'admob') updateAdmobUnitFields();
+
+  // Custom Ad API tab ke checkboxes bhi sirf isi network ke supported types dikhaein
+  // (pehle sabhi 5 hardcoded the — chota network select karne par bhi overflow/overlap
+  // ho raha tha; ab jitna network support karta hai utna hi dikhta hai).
+  buildApiAdTypes(apiTypes);
+  checkPkgStatus();
+}
+
+// AdMob: sirf jitne ad types tick hain, unhi ki Ad Unit ID field dikhao/mandatory karo
+function updateAdmobUnitFields() {
+  const types = getBuilderAdTypes();
+  document.getElementById('admobBannerField').style.display               = types.includes('banner')               ? '' : 'none';
+  document.getElementById('admobInterstitialField').style.display         = types.includes('interstitial')         ? '' : 'none';
+  document.getElementById('admobRewardedField').style.display             = types.includes('rewarded')             ? '' : 'none';
+  document.getElementById('admobRewardedInterstitialField').style.display = types.includes('rewarded_interstitial') ? '' : 'none';
+  document.getElementById('admobAppOpenField').style.display              = types.includes('app_open')             ? '' : 'none';
+}
+
+// Yandex: sirf jitne ad types tick hain, unhi ki Ad Unit ID field dikhao/mandatory karo
+function updateYandexUnitFields() {
+  const types = getBuilderAdTypes();
+  document.getElementById('yandexBannerField').style.display       = types.includes('banner')       ? '' : 'none';
+  document.getElementById('yandexInterstitialField').style.display = types.includes('interstitial') ? '' : 'none';
+  document.getElementById('yandexRewardedField').style.display     = types.includes('rewarded')     ? '' : 'none';
+}
+
+function buildAdTypes(types) {
+  const map = {
+    rewarded:     {icon:'🎁', label:'Rewarded',     sub:'User dekhe → reward'},
+    interstitial: {icon:'📺', label:'Interstitial',  sub:'Full screen'},
+    banner:       {icon:'📰', label:'Banner',        sub:'Top/bottom banner'},
+    rewarded_interstitial: {icon:'🎬', label:'Rewarded Inter.', sub:'Skip button + reward'},
+    app_open:     {icon:'🚪', label:'App Open',      sub:'App foreground pe'},
+  };
+  const row = document.getElementById('adTypesRow');
+  row.innerHTML = '';
+  types.forEach(t => {
+    const m = map[t];
+    const el = document.createElement('label');
+    el.className = 'ad-check on';
+    el.id = 'chk_' + t;
+    el.innerHTML = `<input type="checkbox" value="${t}" checked/><div class="dot"></div>
+      <div><div class="al">${m.icon} ${m.label}</div><div class="as">${m.sub}</div></div>`;
+    el.addEventListener('click', () => {
+      const inp = el.querySelector('input');
+      inp.checked = !inp.checked;
+      el.classList.toggle('on', inp.checked);
+      if (selectedNetwork === 'admob') updateAdmobUnitFields();
+      if (selectedNetwork === 'yandex') updateYandexUnitFields();
+    });
+    row.appendChild(el);
+  });
+}
+
+// Custom Ad API tab ke checkboxes — same map, alag container (#apiAdTypesRow),
+// taaki dono tabs independently apni-apni selection rakh sakein.
+function buildApiAdTypes(types) {
+  const map = {
+    rewarded:     {icon:'🎁', label:'Rewarded'},
+    interstitial: {icon:'📺', label:'Interstitial'},
+    banner:       {icon:'📰', label:'Banner'},
+    rewarded_interstitial: {icon:'🎬', label:'Rewarded Inter.'},
+    app_open:     {icon:'🚪', label:'App Open'},
+  };
+  const row = document.getElementById('apiAdTypesRow');
+  row.innerHTML = '';
+  types.forEach(t => {
+    const m = map[t];
+    const el = document.createElement('label');
+    el.className = 'ad-check on';
+    el.style.padding = '7px 10px';
+    el.innerHTML = `<input type="checkbox" value="${t}" checked/><div class="dot"></div>
+      <div><div class="al">${m.icon} ${m.label}</div></div>`;
+    el.addEventListener('click', () => {
+      const inp = el.querySelector('input');
+      inp.checked = !inp.checked;
+      el.classList.toggle('on', inp.checked);
+    });
+    row.appendChild(el);
+  });
+}
+
+function goBack() {
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('welcome').style.display = 'flex';
+  clearInterval(pollInterval);
+}
+
+// ── Permissions (auto-added) ────────────────────────────────────────────────
+function togglePermSection() {
+  const on = document.getElementById('requestPerms').checked;
+  document.getElementById('permSection').style.display = on ? 'block' : 'none';
+  if (on) renderPermList();
+}
+
+function renderPermList() {
+  const q = (document.getElementById('permSearch').value || '').trim().toLowerCase();
+  const listEl = document.getElementById('permList');
+  document.getElementById('permTotalCount').textContent = PERMISSIONS.length;
+  document.getElementById('permSelectedCount').textContent = selectedPermissions.size;
+
+  const filtered = PERMISSIONS.filter(p => !q ||
+    p.label.toLowerCase().includes(q) ||
+    p.id.toLowerCase().includes(q) ||
+    p.group.toLowerCase().includes(q) ||
+    p.name.toLowerCase().includes(q));
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="perm-empty">Koi matching permission nahi mili 🔍</div>';
+    return;
+  }
+
+  // Group-wise dikhao (jaisa order catalog mein hai)
+  const groups = [];
+  const groupMap = {};
+  filtered.forEach(p => {
+    if (!groupMap[p.group]) { groupMap[p.group] = []; groups.push(p.group); }
+    groupMap[p.group].push(p);
+  });
+
+  let html = '';
+  groups.forEach(g => {
+    html += `<div class="perm-group-title">${g}</div>`;
+    groupMap[g].forEach(p => {
+      const checked = selectedPermissions.has(p.id) ? 'checked' : '';
+      html += `
+        <label class="perm-row" onclick="event.stopPropagation();">
+          <input type="checkbox" data-pid="${p.id}" ${checked} onchange="togglePerm('${p.id}',this.checked)"/>
+          <div style="min-width:0">
+            <div class="perm-row-label">${p.label}${p.dangerous ? '' : ' <span style="color:var(--muted);font-weight:400">(auto-granted)</span>'}</div>
+            <span class="perm-row-name">${p.name}</span>
+          </div>
+        </label>`;
+    });
+  });
+  listEl.innerHTML = html;
+}
+
+function togglePerm(id, checked) {
+  if (checked) selectedPermissions.add(id); else selectedPermissions.delete(id);
+  document.getElementById('permSelectedCount').textContent = selectedPermissions.size;
+}
+
+function permSelectAll() {
+  PERMISSIONS.forEach(p => selectedPermissions.add(p.id));
+  renderPermList();
+}
+
+function permClearAll() {
+  selectedPermissions.clear();
+  renderPermList();
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────
+function mainTab(t) {
+  document.querySelectorAll('.main-tab').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&t==='builder')||(i===1&&t==='api')));
+  document.getElementById('sec-builder').classList.toggle('show',t==='builder');
+  document.getElementById('sec-api').classList.toggle('show',t==='api');
+}
+
+function switchTab(t) {
+  activeTab = t;
+  document.getElementById('urlTab').style.display  = t==='url'  ? 'block':'none';
+  document.getElementById('htmlTab').style.display = t==='html' ? 'block':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&t==='url')||(i===1&&t==='html')));
+}
+
+// API ad check checkboxes
+['apiChkR','apiChkI','apiChkB','apiChkRI','apiChkAO'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('click', () => {
+    const inp = el.querySelector('input');
+    inp.checked = !inp.checked;
+    el.classList.toggle('on', inp.checked);
+  });
+});
+
+// ── Package name check ────────────────────────────────────────────────────
+let pkgTimer;
+let pkgExists = false; // true = ye package pehle bhi ban chuka hai (rebuild = force-update flow)
+function checkPkg(inp) {
+  clearTimeout(pkgTimer);
+  pkgTimer = setTimeout(async () => {
+    const v = inp.value.trim();
+    if (!v) {
+      inp.className=''; document.getElementById('pkgStatus').textContent='';
+      pkgExists = false;
+      document.getElementById('updateUrlField').style.display = 'none';
+      return;
+    }
+    const r = await fetch('/check-package?pkg='+encodeURIComponent(v));
+    const d = await r.json();
+    inp.className = d.valid ? 'valid' : 'invalid';
+    document.getElementById('pkgStatus').innerHTML = d.valid
+      ? '<span style="color:var(--green)">✓ Valid</span>'
+      : '<span style="color:var(--red)">✗ Invalid</span>';
+    if (d.valid) checkPkgStatus();
+    else { pkgExists = false; document.getElementById('updateUrlField').style.display = 'none'; }
+  }, 400);
+}
+
+// Ye package name pehle bhi build ho chuka hai kya? Agar haan, to "Update Link"
+// box dikhao aur agla version number bata do — naya build isi package name se
+// karne par version apne aap +1 ho jaayega.
+async function checkPkgStatus() {
+  const pkg = document.getElementById('pkgName')?.value.trim();
+  if (!pkg) return;
+  try {
+    const r = await fetch('/api/pkg-status?pkg='+encodeURIComponent(pkg));
+    const d = await r.json();
+    pkgExists = !!d.exists;
+    const box = document.getElementById('updateUrlField');
+    if (pkgExists) {
+      box.style.display = '';
+      document.getElementById('updateUrlHint').innerHTML =
+        `Ye package pehle se <b>Version ${d.current_version}</b> pe hai — is build se <b>Version ${d.next_version}</b> banega. ` +
+        `Jo link yahan doge, purane app ke users ko wahi update popup mein khulega.`;
+    } else {
+      box.style.display = 'none';
+    }
+  } catch (e) { /* status check fail ho to build ko block mat karo */ }
+}
+
+function getBuilderAdTypes() {
+  return [...document.querySelectorAll('#adTypesRow .ad-check input')]
+    .filter(i=>i.checked).map(i=>i.value);
+}
+
+// ── APK Build ─────────────────────────────────────────────────────────────
+// ── Icon upload (converted to base64, no server round-trip needed) ─────────
+let iconBase64 = "";
+function handleIconUpload(inp) {
+  const f = inp.files[0];
+  if (!f) { iconBase64=""; document.getElementById('iconPreview').innerHTML=''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    iconBase64 = reader.result;
+    document.getElementById('iconPreview').innerHTML =
+      `<img src="${iconBase64}" style="width:56px;height:56px;border-radius:12px;border:1px solid var(--border);object-fit:cover"/>`;
+  };
+  reader.readAsDataURL(f);
+}
+
+// ── Developer Key gate — Build button pehle ye popup kholta hai ────────────
+const DEV_KEY = "AKSHAY12";
+function requestBuild() {
+  document.getElementById('devKeyInput').value = '';
+  document.getElementById('devKeyError').style.display = 'none';
+  document.getElementById('devKeyBackdrop').style.display = 'flex';
+  document.getElementById('devKeyInput').focus();
+}
+function closeDevKey() { document.getElementById('devKeyBackdrop').style.display = 'none'; }
+function confirmDevKey() {
+  const v = document.getElementById('devKeyInput').value.trim();
+  if (v !== DEV_KEY) {
+    const err = document.getElementById('devKeyError');
+    err.textContent = 'Galat key — dobara try karo';
+    err.style.display = 'block';
+    return;
+  }
+  closeDevKey();
+  startBuild();
+}
+
+// ── Permissions + Push setup guide .txt (build ke baad auto-download) ──────
+// Server hi ye guide banata hai (single source of truth) — permissions ka
+// HTML/native setup kaise hota hai, aur push ON ho to uska API link bhi isi
+// mein hota hai. Server se na aaye (purana response) to simple fallback.
+function downloadPermissionsTxt(appName, pkg, permissions, requestPerms, guideTxt, updateUrl) {
+  let body = guideTxt;
+  if (!body) {
+    body = `App: ${appName}\nPackage: ${pkg}\n\n`;
+    body += (requestPerms && permissions.length)
+      ? "Requested Permissions:\n" + permissions.map(p => "- " + p).join("\n") + "\n"
+      : "Requested Permissions: (koi nahi)\n";
+  }
+  if (updateUrl) body += `\nUpdate Link: ${updateUrl}\n`;
+  const blob = new Blob([body], {type: 'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = pkg + '-setup-guide.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function startBuild() {
+  const appName = document.getElementById('appName').value.trim();
+  const pkg     = document.getElementById('pkgName').value.trim();
+  const adId    = document.getElementById('adId').value.trim();
+  const adTypes = getBuilderAdTypes();
+  const autoS   = document.getElementById('autoShow').checked;
+  const testM   = document.getElementById('testMode')?.checked || false;
+  const updateUrl = document.getElementById('updateUrl').value.trim();
+  const requestPerms = document.getElementById('requestPerms').checked;
+  const permissions  = requestPerms ? Array.from(selectedPermissions) : [];
+  const enablePush   = document.getElementById('enablePush')?.checked || false;
+  const cv      = activeTab==='url'
+    ? document.getElementById('urlInput').value.trim()
+    : document.getElementById('htmlInput').value.trim();
+
+  const isAdmob = selectedNetwork === 'admob';
+  const admobAppId          = isAdmob ? document.getElementById('admobAppId').value.trim() : '';
+  const admobBannerId       = isAdmob ? document.getElementById('admobBannerId').value.trim() : '';
+  const admobInterstitialId = isAdmob ? document.getElementById('admobInterstitialId').value.trim() : '';
+  const admobRewardedId     = isAdmob ? document.getElementById('admobRewardedId').value.trim() : '';
+  const admobRewardedInterstitialId = isAdmob ? document.getElementById('admobRewardedInterstitialId').value.trim() : '';
+  const admobAppOpenId              = isAdmob ? document.getElementById('admobAppOpenId').value.trim() : '';
+
+  const isYandex = selectedNetwork === 'yandex';
+  const yandexBannerId       = isYandex ? document.getElementById('yandexBannerId').value.trim() : '';
+  const yandexInterstitialId = isYandex ? document.getElementById('yandexInterstitialId').value.trim() : '';
+  const yandexRewardedId     = isYandex ? document.getElementById('yandexRewardedId').value.trim() : '';
+
+  if (!appName||!pkg||!cv)
+    return showBuildResult('err','❌ Fields missing','App Name, Package aur Content required!');
+  if (!isAdmob && !isYandex && !adId)
+    return showBuildResult('err','❌ Fields missing','Ad Network ID required!');
+  if (isAdmob && !testM) {
+    if (!admobAppId) return showBuildResult('err','❌ AdMob App ID missing','AdMob App ID daalo (ya Test Mode ON karo)');
+    if (adTypes.includes('banner')               && !admobBannerId)               return showBuildResult('err','❌ Banner Ad Unit ID missing','');
+    if (adTypes.includes('interstitial')         && !admobInterstitialId)         return showBuildResult('err','❌ Interstitial Ad Unit ID missing','');
+    if (adTypes.includes('rewarded')             && !admobRewardedId)             return showBuildResult('err','❌ Rewarded Ad Unit ID missing','');
+    if (adTypes.includes('rewarded_interstitial') && !admobRewardedInterstitialId) return showBuildResult('err','❌ Rewarded Interstitial ID missing','');
+    if (adTypes.includes('app_open')             && !admobAppOpenId)              return showBuildResult('err','❌ App Open Ad Unit ID missing','');
+  }
+  if (isYandex && !testM) {
+    if (adTypes.includes('banner')       && !yandexBannerId)       return showBuildResult('err','❌ Banner Ad Unit ID missing','');
+    if (adTypes.includes('interstitial') && !yandexInterstitialId) return showBuildResult('err','❌ Interstitial Ad Unit ID missing','');
+    if (adTypes.includes('rewarded')     && !yandexRewardedId)     return showBuildResult('err','❌ Rewarded Ad Unit ID missing','');
+  }
+  if (!adTypes.length)
+    return showBuildResult('err','❌ Ad type select karo','Kam se kam ek ad type select karo');
+  if (pkgExists && !updateUrl)
+    return showBuildResult('err','❌ Update Link missing','Ye package name pehle se ban chuka hai — naya app/APK ka link "Update Link" box mein dalo');
+
+  const btn = document.getElementById('buildBtn');
+  btn.disabled = true; btn.textContent = '⏳ Building...';
+  document.getElementById('buildProgress').style.display='block';
+  document.getElementById('buildResult').innerHTML='';
+  buildCommitSha = null;
+
+  const steps = [
+    [12,'📝 Project files generate ho rahe hain...'],
+    [28,'☕ MainActivity.java likh raha hai...'],
+    [48,'🔧 SDK + Gradle configure ho raha hai...'],
+    [65,'🔄 GitHub Workflow set ho raha hai...'],
+    [82,'🚀 GitHub pe push ho raha hai...'],
+  ];
+  let si=0;
+  const iv = setInterval(()=>{
+    if(si<steps.length){
+      document.getElementById('bProg').style.width=steps[si][0]+'%';
+      document.getElementById('bLabel').textContent=steps[si][1];
+      si++;
+    }
+  },900);
+
+  try {
+    const res = await fetch('/build',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({app_name:appName,package_name:pkg,network:selectedNetwork,
+        ad_id:adId,content_type:activeTab,content_value:cv,
+        ad_types:adTypes,auto_show:autoS,test_mode:testM,icon_base64:iconBase64,update_url:updateUrl,
+        request_permissions:requestPerms,permissions:permissions,
+        enable_push:enablePush,
+        admob_app_id:admobAppId,admob_banner_id:admobBannerId,
+        admob_interstitial_id:admobInterstitialId,admob_rewarded_id:admobRewardedId,
+        admob_rewarded_interstitial_id:admobRewardedInterstitialId,
+        admob_app_open_id:admobAppOpenId,
+        yandex_banner_id:yandexBannerId,yandex_interstitial_id:yandexInterstitialId,
+        yandex_rewarded_id:yandexRewardedId})});
+    clearInterval(iv);
+    const data = await res.json();
+
+    if(data.success){
+      document.getElementById('bProg').style.width='100%';
+      document.getElementById('bLabel').textContent='✅ Push ho gaya!';
+      buildCommitSha = data.commit_sha;
+      const verNote = data.is_update
+        ? `Version ${data.version} ban raha hai — purane version ke users ko update popup dikhega.`
+        : `Version ${data.version} (pehli build).`;
+
+      // Firebase: is user ke "My Apps" mein save karo (sidebar isi se populate hota hai)
+      saveAppRecord({
+        name: appName, package: pkg, network: selectedNetwork,
+        version: data.version, icon_base64: iconBase64 || null,
+        update_url: updateUrl || null, updated_at: Date.now(),
+      });
+
+      // Permissions + push setup guide .txt download karo
+      downloadPermissionsTxt(appName, pkg, permissions, requestPerms,
+        data.permissions_guide_txt, updateUrl);
+
+      showBuildResult('ok', '🎉 GitHub pe Push Ho Gaya!',
+        verNote + ' GitHub Actions ab APK build kar raha hai — 2-5 min mein taiyar hoga.',
+        data.actions_url, data.repo_url, data.snippets, data.commit_sha,
+        data.enable_push ? data.push_send_url : null);
+      // Start polling
+      startPolling(data.commit_sha);
+    } else {
+      document.getElementById('bProg').style.width='0%';
+      document.getElementById('bLabel').textContent='';
+      showBuildResult('err','❌ Error',data.error||'Unknown error');
+    }
+  } catch(e) {
+    clearInterval(iv);
+    showBuildResult('err','❌ Network Error',e.message);
+  }
+  btn.disabled=false; btn.textContent='⚡ Build APK — GitHub pe Push Karo';
+}
+
+// ── Live build tracker ────────────────────────────────────────────────────
+function startPolling(sha) {
+  clearInterval(pollInterval);
+  let runId = null;
+  let attempts = 0;
+  pollInterval = setInterval(async () => {
+    attempts++;
+    if (attempts > 60) { clearInterval(pollInterval); return; }
+    try {
+      if (!runId) {
+        const r = await fetch('/find-run/' + sha);
+        const d = await r.json();
+        if (d.found) runId = d.run_id;
+        else return;
+      }
+      const r2 = await fetch('/run-status/' + runId);
+      const d2 = await r2.json();
+      updateTracker(d2.status, d2.conclusion, runId);
+      if (d2.status === 'completed') clearInterval(pollInterval);
+    } catch(e){}
+  }, 5000);
+}
+
+function updateTracker(status, conclusion, runId) {
+  const el = document.getElementById('buildTracker');
+  if (!el) return;
+  const steps = ['queued','in_progress','completed'];
+  const idx   = steps.indexOf(status);
+  steps.forEach((s,i) => {
+    const dot = el.querySelector('.t-dot[data-step="'+i+'"]');
+    if (!dot) return;
+    if (i < idx) { dot.className='t-dot done'; dot.textContent='✓'; }
+    else if (i === idx) {
+      if (s==='completed') {
+        if (conclusion==='success') { dot.className='t-dot done'; dot.textContent='✓'; }
+        else                        { dot.className='t-dot fail'; dot.textContent='✗'; }
+      } else { dot.className='t-dot active'; dot.textContent=i+1; }
+    } else { dot.className='t-dot'; dot.textContent=i+1; }
+  });
+  if (status==='completed' && conclusion==='success') {
+    const dlBtn = document.getElementById('dlBtn');
+    if (dlBtn && runId) {
+      dlBtn.href='/download/'+runId;
+      dlBtn.style.display='inline-block';
+      dlBtn.textContent='📱 APK Download Karo!';
+    }
+    const trackerMsg = document.getElementById('trackerMsg');
+    if (trackerMsg) trackerMsg.innerHTML='<span style="color:var(--green)">✅ APK ready hai! Upar wala button dabao.</span>';
+  } else if (status==='completed') {
+    const trackerMsg = document.getElementById('trackerMsg');
+    if (trackerMsg) trackerMsg.innerHTML='<span style="color:var(--red)">❌ Build fail hua — Actions page check karo.</span>';
+  }
+}
+
+function showBuildResult(type, title, sub, actUrl, repoUrl, snippets, sha, pushUrl) {
+  let trackerHtml = '';
+  if (type==='ok') {
+    trackerHtml = `
+    <div style="margin-top:14px">
+      <div class="tracker" id="buildTracker">
+        <div class="tracker-step"><div class="t-dot active" data-step="0">1</div><div class="t-label">Queued</div></div>
+        <div class="tracker-step"><div class="t-dot" data-step="1">2</div><div class="t-label">Building</div></div>
+        <div class="tracker-step"><div class="t-dot" data-step="2">3</div><div class="t-label">Done</div></div>
+      </div>
+      <div id="trackerMsg" style="font-size:.76rem;color:var(--muted);text-align:center;margin-top:8px">
+        Build chalu hai… (~2-5 min)
+      </div>
+      <div class="btns-row" style="margin-top:12px">
+        <a id="dlBtn" class="btn-sm" style="background:var(--green);display:none" href="#">📱 APK Download Karo!</a>
+        <a class="btn-sm" style="background:var(--accent)" href="${actUrl}" target="_blank">👁 Actions Dekho</a>
+        <a class="btn-sm" style="background:var(--s3);color:var(--text)" href="${repoUrl}" target="_blank">📂 Repo</a>
+      </div>
+    </div>`;
+  }
+
+  let snippetHtml = '';
+  if (snippets) {
+    const parts = [];
+    if (snippets.rewarded_btn)     parts.push(snippets.rewarded_btn);
+    if (snippets.interstitial_btn) parts.push(snippets.interstitial_btn);
+    const combined = parts.join('\n');
+    if (combined) {
+      snippetHtml = `
+      <div class="card" style="margin-top:12px">
+        <div class="ct" style="color:var(--a3)">🔗 Ad Button Code — Apni HTML mein Paste Karo</div>
+        <div class="info" style="margin-bottom:8px">
+          <strong>Custom HTML walon ke liye:</strong> Ye buttons apni HTML mein kahi bhi paste karo.
+          Click karte hi ad turant show hoga — app ka koi alag button nahi hoga!
+        </div>
+        <div class="code-block">${escHtml(combined)}</div>
+        <button class="copy-btn" onclick="copy(${JSON.stringify(combined)},this)">📋 Copy Buttons Code</button>
+        <div class="divider" style="margin-top:12px"></div>
+        <div style="font-size:.73rem;color:var(--muted);margin-top:8px">
+          <strong style="color:var(--text)">JS Bridge bhi available hai:</strong><br/>
+          <code>${snippets.js_rewarded}</code> — Rewarded<br/>
+          <code>${snippets.js_interstitial}</code> — Interstitial
+        </div>
+      </div>`;
+    }
+  }
+
+  let pushHtml = '';
+  if (pushUrl) {
+    pushHtml = `
+    <div class="card" style="margin-top:12px">
+      <div class="ct" style="color:var(--a3)">🔔 Push Notification API</div>
+      <div class="info" style="margin-bottom:8px">
+        Kisi bhi phone (jisme ye app installed hai) ko message bhejne ke liye is link ke
+        aakhir mein "/" laga ke apna message likh do aur browser mein khol do:
+      </div>
+      <div class="code-block">${escHtml(pushUrl)}/YourMessageHere</div>
+      <button class="copy-btn" onclick="copy(${JSON.stringify(pushUrl + '/')},this)">📋 Copy Link</button>
+    </div>`;
+  }
+
+  const html = `
+  <div class="result-box ${type}">
+    <div class="ri">${type==='ok'?'✅':'❌'}</div>
+    <div class="rt">
+      <div class="rtt">${title}</div>
+      <div class="rts">${sub}</div>
+      ${trackerHtml}
+    </div>
+  </div>
+  ${snippetHtml}
+  ${pushHtml}`;
+
+  document.getElementById('buildResult').innerHTML = html;
+  document.getElementById('buildResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── Custom Ad API ─────────────────────────────────────────────────────────
+async function generateAPI() {
+  const gameId  = document.getElementById('apiGameId').value.trim();
+  const adTypes = [...document.querySelectorAll('#apiAdTypesRow input')]
+    .filter(i=>i.checked).map(i=>i.value);
+
+  if (!gameId)       return showApiResult('err','❌ Ad Network ID required','');
+  if (!adTypes.length) return showApiResult('err','❌ Ad type select karo','');
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled=true; btn.textContent='⏳ Generating...';
+
+  try {
+    const res = await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({game_id:gameId,network:selectedNetwork,ad_types:adTypes})});
+    const data = await res.json();
+    if (data.success) showApiResult('ok','✅ API Ready!','',data);
+    else showApiResult('err','❌ Error',data.error||'Unknown');
+  } catch(e) { showApiResult('err','❌ Network Error',e.message); }
+
+  btn.disabled=false; btn.textContent='🔑 Generate API Key + Code';
+}
+
+function showApiResult(type, title, sub, data) {
+  if (type !== 'ok') {
+    document.getElementById('apiResult').innerHTML =
+      `<div class="result-box err" style="margin-top:12px">
+        <div class="ri">❌</div><div class="rt"><div class="rtt">${title}</div><div class="rts">${sub}</div></div>
+      </div>`;
+    return;
+  }
+
+  const html = `
+  <div class="result-box ok" style="margin-top:14px">
+    <div class="ri">✅</div>
+    <div class="rt"><div class="rtt">API Generated!</div>
+      <div class="rts">Network: ${data.network} | ID: ${data.game_id}</div></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="ct ct-cyan">🔑 API Key</div>
+    <div class="code-block">${data.api_key}</div>
+    <button class="copy-btn" onclick="copy('${data.api_key}',this)">📋 Copy</button>
+  </div>
+
+  <div class="card">
+    <div class="ct ct-cyan">💻 JS Code — Kisi bhi Button pe Laga do</div>
+    <div class="info" style="margin-bottom:8px;font-size:.78rem">
+      Ye code apni HTML ke <code>&lt;head&gt;</code> ya <code>&lt;body&gt;</code> mein paste karo.
+      Phir kisi bhi button pe <code>onclick="showAd('rewarded')"</code> laga do.
+    </div>
+    <div class="code-block">${escHtml(data.js_snippet)}</div>
+    <button class="copy-btn" onclick="copy(${JSON.stringify(data.js_snippet)},this)">📋 Copy JS Code</button>
+  </div>
+
+  <div class="card">
+    <div class="ct ct-cyan">🔗 URL Bridge — Bina JS ke</div>
+    <div class="code-block">${escHtml(data.url_snippet)}</div>
+    <button class="copy-btn" onclick="copy(${JSON.stringify(data.url_snippet)},this)">📋 Copy URL Code</button>
+  </div>
+
+  <div class="card">
+    <div class="ct ct-cyan">📄 Test HTML — Poora page copy karo</div>
+    <div class="code-block">${escHtml(data.test_html)}</div>
+    <button class="copy-btn" onclick="copy(${JSON.stringify(data.test_html)},this)">📋 Copy Full HTML</button>
+  </div>`;
+
+  document.getElementById('apiResult').innerHTML = html;
+  document.getElementById('apiResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function copy(text, btn) {
+  navigator.clipboard.writeText(text).then(()=>{
+    const o=btn.textContent; btn.textContent='✅ Copied!';
+    setTimeout(()=>btn.textContent=o,2000);
+  });
+}
+</script>
+</body>
+</html>
